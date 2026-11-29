@@ -122,8 +122,12 @@ if (problems.length > 0) {
 }
 
 // Start clean so a stale file from an earlier run can never ride along.
-rmSync(out, { recursive: true, force: true });
+// Never remove the output directory itself: in the grader it is a mounted
+// volume, and removing a mount point fails (EBUSY). Only its contents go.
 mkdirSync(out, { recursive: true });
+for (const entry of readdirSync(out)) {
+  rmSync(join(out, entry), { recursive: true, force: true });
+}
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
